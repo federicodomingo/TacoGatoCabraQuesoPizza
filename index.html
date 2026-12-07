@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TACO GATO CABRA QUESO PIZZA - Juego Virtual</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Ubuntu,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f5132;color:#fff;min-height:100vh;overflow-x:hidden}
+header{padding:14px 12px 8px;text-align:center;background:#0a3d26;position:sticky;top:0;z-index:10}
+h1{margin:0;font-size:22px;letter-spacing:.5px;line-height:1.1}h1 span{color:#ffd60a}
+.sub{font-size:13px;opacity:.9;margin:6px 0 8px}
+.topbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:999px;padding:10px 16px;font-weight:800;transition:transform .08s,opacity .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}button:active{transform:scale(.97)}
+.btn-w{background:#fff;color:#111}.btn-y{background:#ffd60a;color:#111}.btn-g{background:#2a9d8f;color:#fff}
+.wrap{max-width:920px;margin:0 auto;padding:12px;width:100%}
+.card-box{background:#fff;color:#111;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.setup h2,.setup h3{margin:12px 0 6px}.setup p{margin:6px 0;color:#444;font-size:14px;line-height:1.5}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{border:2px solid #ddd;background:#f6f6f6;padding:10px 14px;border-radius:999px;font-weight:800;cursor:pointer}
+.pill.sel{background:#111;color:#fff;border-color:#111}
+.pill.diff{flex:1;min-width:140px;text-align:center;padding:12px 10px}
+.pill.diff small{display:block;font-weight:600;font-size:11px;margin-top:4px;opacity:.85}
+.pill.diff.sel-tranquilo{background:#2a9d8f;color:#fff;border-color:#2a9d8f}
+.pill.diff.sel-normal{background:#ff7a00;color:#fff;border-color:#ff7a00}
+.pill.diff.sel-picante{background:#e63946;color:#fff;border-color:#e63946}
+.big{width:100%;font-size:18px;padding:14px;background:#ff7a00;color:#fff}
+.badge-dif{display:inline-block;background:#ffd60a;color:#111;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;margin-left:6px}
+.bots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+@media(min-width:640px){.bots{grid-template-columns:repeat(4,1fr)}}
+.bot{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:10px;text-align:center;position:relative;transition:all .2s}
+.bot.active{border-color:#ffd60a;background:#ffd60a;color:#111;transform:scale(1.04);box-shadow:0 4px 14px rgba(255,214,10,.5)}
+.bot .av{font-size:28px}.bot .nm{font-weight:900}.bot .ct{font-size:13px}.bot .badge{position:absolute;top:-8px;right:8px;background:#ff3b30;color:#fff;font-size:11px;padding:3px 8px;border-radius:999px}
+.mesa{background:#fff;color:#111;border-radius:18px;padding:14px;text-align:center;overflow:hidden}
+.turno{font-size:13px;font-weight:800;letter-spacing:.6px;color:#666;text-transform:uppercase}
+.palabra{font-size:32px;font-weight:900;margin:4px 0}.palabra small{display:block;font-size:12px;color:#666;letter-spacing:1px}
+.pile-wrap{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0}
+.carta{width:150px;height:210px;min-width:150px;border-radius:14px;border:5px solid #111;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.2);position:relative;overflow:hidden;animation:pop .28s ease}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.carta .emoji{font-size:72px;line-height:1}.carta .nom{font-weight:900;font-size:20px;margin-top:8px;letter-spacing:1px}.carta .sub2{font-size:11px;color:#666;text-align:center;padding:0 8px}
+.pile-info{font-size:14px;color:#444}.pile-info b{font-size:22px;color:#111}
+.slap-area{margin:12px 0}
+.alert{padding:10px;border-radius:12px;font-weight:900;margin:8px 0}.alert.match{background:#fff3cd;color:#7a5a00}.alert.special{background:#ffe0e0;color:#8b0000}
+.gestos{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.gestos button{font-size:15px;padding:12px 14px;background:#111;color:#fff}
+.gestos button.done{background:#2a9d8f}.gestos button.wrong{background:#cc0000}
+.mano{width:100%;font-size:26px;padding:18px;min-height:56px;background:#e63946;color:#fff;box-shadow:0 6px 0 #9b1a26;animation:pulseMano 1s infinite}
+@keyframes pulseMano{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.mano:disabled{opacity:.55;box-shadow:none;animation:none}
+.mano.ok{background:#2a9d8f;box-shadow:0 6px 0 #145a52}.mano.ya{background:#888;box-shadow:none;animation:none}
+.orden{margin:8px 0;font-size:14px;min-height:22px;font-weight:700}
+.barra{height:8px;background:#eee;border-radius:999px;overflow:hidden;margin:8px 0;display:none}
+.barra i{display:block;height:100%;background:#e63946;width:100%;transition:width linear}
+.accion{margin:12px 0}.accion button{width:100%;font-size:20px;padding:16px;min-height:52px;background:#ff7a00;color:#fff}.accion button:disabled{opacity:.5}.accion button.pulso{animation:pulseMano 1s infinite}
+.mensaje{min-height:22px;font-weight:800;margin:6px 0}
+.yo-panel{background:rgba(255,255,255,.12);border:2px solid #ffd60a;border-radius:14px;padding:10px;display:flex;align-items:center;gap:12px;justify-content:center;margin:10px 0}
+.yo-panel .mini{width:56px;height:78px;min-width:56px;border-radius:8px;border:3px solid #111;background:repeating-linear-gradient(45deg,#111 0 8px,#ff7a00 8px 16px);display:flex;align-items:center;justify-content:center;font-size:22px}
+.log{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;max-height:180px;overflow:auto;font-size:13px;line-height:1.5;margin-top:10px}
+.log div{border-bottom:1px solid rgba(255,255,255,.15);padding:4px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}.modal .box{background:#fff;color:#111;border-radius:18px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:18px}
+.modal h2{margin:0 0 8px}.modal p,.modal li{font-size:14px;line-height:1.55;color:#333}
+.close{float:right;background:#eee}
+.footer{font-size:12px;opacity:.8;text-align:center;padding:10px}
+.práctica-box{background:#fff;color:#111;border-radius:18px;padding:14px;text-align:center;overflow:hidden}
+.score-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.score{background:#f1f1f1;border-radius:12px;padding:10px 14px;min-width:92px}
+.score b{font-size:22px;display:block}.score small{font-size:11px;color:#666;letter-spacing:.5px}
+.score.ok{background:#d9f7e8}.score.bad{background:#ffe0e0}
+.btn-práctica{width:100%;font-size:18px;padding:14px;background:#2a9d8f;color:#fff;margin-top:8px}
+.récord-box{background:#fff3cd;border:1px solid #ffd60a;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;color:#7a5a00;text-align:center;margin:10px 0}
+.btn-log{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px}
+@media(max-width:480px){
+  h1{font-size:18px}.sub{font-size:12px}
+  .wrap{padding:8px}.card-box{padding:12px}
+  .carta{width:120px;min-width:120px;height:168px}.carta .emoji{font-size:56px}.carta .nom{font-size:17px}
+  .palabra{font-size:26px}.mano{font-size:22px;padding:14px}.accion button{font-size:18px;padding:14px}
+  .pill.diff{min-width:100px;padding:10px 8px}.score{min-width:78px;padding:8px 10px}.score b{font-size:19px}
+  .pile-wrap{gap:8px}.topbtns button{padding:8px 12px;font-size:13px}
+}
+@media(min-width:641px) and (max-width:1024px){
+  .wrap{max-width:760px}.carta{width:135px;min-width:135px;height:190px}.bots{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🌮 TACO GATO CABRA <span>QUESO PIZZA</span> 🍕</h1>
+<div class="sub">Replica virtual del juego de mesa real • 2 a 8 jugadores • Vos contra bots</div>
+<div class="topbtns">
+<button class="btn-w" onclick="abrirReglas()">¿CÓMO SE JUEGA?</button>
+<button class="btn-y" onclick="nuevaPartida()">NUEVA PARTIDA</button>
+<button class="btn-g" id="btnSonido" onclick="toggleSonido()">🔊 SONIDO: ON</button>
+</div>
+</header>
+<div class="wrap">
+<div id="setup" class="card-box setup">
+<h2>Elegí cuántos juegan en total</h2>
+<p><b>Vos + bots.</b> Mazo real: 64 cartas. 11 de cada palabra (Taco, Gato, Cabra, Queso, Pizza) + 3 Gorila + 3 Marmota + 3 Narval. Reparto oficial: 2 a 5 jugadores = 12 cartas cada uno. 6 jugadores = 10 cada uno. 7 u 8 jugadores = 8 cada uno. Las que sobran vuelven a la caja.</p>
+<div class="pill-row" id="selector"></div>
+<p id="repartoInfo" style="font-weight:800"></p>
+<h3>Elegí dificultad</h3>
+<p>La dificultad no cambia las reglas, solo la velocidad de los bots y el tiempo que tenés para palmear.</p>
+<div class="pill-row" id="selectorDificultad"></div>
+<p id="dificultadInfo" style="font-weight:800;color:#111"></p>
+<button class="big" onclick="empezar()">▶ EMPEZAR PARTIDA</button>
+<button class="btn-práctica" onclick="empezarPractica()">🎯 PRÁCTICA SOLO • 20 cartas • Sin rivales</button>
+<div id="setupRecord" class="récord-box">Todavía no tenés récord de práctica. Hacé tu primera práctica.</div>
+<p style="font-size:12px;color:#888">Tip: en celular jugá en vertical. Tocá TIRAR CARTA en tu turno y ¡MANO! para palmear. En especiales, primero el gesto y despues ¡MANO!</p>
+</div>
+<div id="game" style="display:none">
+<div class="bots" id="bots"></div>
+<div class="mesa">
+<div class="turno" id="turnoTxt">Turno de VOS</div>
+<div style="font-size:12px;margin:4px 0">Dificultad: <span class="badge-dif" id="difBadge">NORMAL</span> <span id="difDetalle" style="color:#666"></span></div>
+<div class="palabra"><small>PALABRA A DECIR AHORA</small><span id="palabraTxt">TACO</span></div>
+<div class="pile-wrap">
+<div id="cartaCentro"></div>
+<div class="pile-info">MONTÓN CENTRAL<br><b id="pileCount">0</b> cartas<br><span id="ultimaPalabra">Todavía no se tiró ninguna carta</span><br><span id="quienDijo" style="font-size:12px;color:#888"></span></div>
+</div>
+<div id="alerta"></div>
+<div class="barra" id="barra"><i id="barraFill"></i></div>
+<div class="slap-area">
+<div class="gestos" id="gestos" style="display:none"></div>
+<button id="btnMano" class="mano" onclick="palmearHumano()">✋ ¡MANO!</button>
+<div style="font-size:12px;color:#666;margin-top:6px">Si tocas ¡MANO! cuando no hay coincidencia ni especial, te llevás el montón (palmada falsa).</div>
+</div>
+<div class="orden" id="orden"></div>
+<div class="mensaje" id="mensaje">Dale, empezá vos o espera tu turno.</div>
+<div class="accion"><button id="btnTirar" onclick="accionHumano()">TIRAR CARTA • DECIR TACO</button></div>
+<div class="yo-panel"><div class="mini">🃏</div><div style="text-align:left"><b>VOS</b><br><span id="yoCartas">12 cartas en tu mazo</span><br><span id="yoEstado" style="font-size:12px;opacity:.8"></span></div></div>
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+<button class="btn-w" onclick="abrirReglas()">Ver reglas</button>
+<button class="btn-y" onclick="nuevaPartida()">Cambiar dificultad / jugadores</button>
+</div>
+</div>
+<div style="text-align:center;margin-top:10px"><button class="btn-log" id="btnVerLog" onclick="toggleLog()">👀 VER QUÉ PASÓ</button></div><div class="log" id="log" style="display:none"></div>
+</div>
+<div id="práctica" style="display:none">
+<div class="práctica-box">
+<div style="font-size:13px;font-weight:800;letter-spacing:.6px;color:#666">MODO PRÁCTICA SOLO • <span id="prDifBadge">NORMAL</span></div>
+<div id="prRecord" class="récord-box">Tu mejor práctica: todavía no hay récord.</div>
+<div class="score-row">
+<div class="score ok"><b id="prPuntos">0</b><small>PUNTOS</small></div>
+<div class="score"><b id="prRacha">0</b><small>RACHA • Mejor <span id="prMejor">0</span></small></div>
+<div class="score bad"><b id="prErrores">0 / 3</b><small>ERRORES</small></div>
+<div class="score"><b id="prIntentos">0 / 20</b><small>INTENTOS</small></div>
+</div>
+<div class="palabra"><small>PALABRA A DECIR AHORA</small><span id="prPalabraTxt">TACO</span></div>
+<div class="pile-wrap">
+<div id="prCartaCentro"></div>
+<div class="pile-info">CARTA ACTUAL<br><b id="prCount">0 / 20</b><br><span id="prUltima">Todavía no tiraste ninguna carta</span></div>
+</div>
+<div id="prAlerta"></div>
+<div class="barra" id="prBarra" style="display:none"><i id="prBarraFill"></i></div>
+<div class="gestos" id="prGestos" style="display:none"></div>
+<button id="prBtnMano" class="mano" onclick="practicaPalmear()">✋ ¡MANO!</button>
+<div style="font-size:12px;color:#666;margin-top:6px">Solo palmea si hay coincidencia o especial. Si es especial, primero el gesto y despues ¡MANO!</div>
+<div class="mensaje" id="prMensaje">Tocá TIRAR CARTA y decí TACO.</div>
+<div class="accion"><button id="prBtnTirar" onclick="practicaTirar()">TIRAR CARTA • DECIR TACO</button></div>
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+<button class="btn-w" onclick="salirPractica()">Salir de práctica</button>
+<button class="btn-y" onclick="empezarPractica()">Otra práctica</button>
+<button class="btn-g" onclick="irAPartidaReal()">Jugar partida real</button>
+</div>
+</div>
+<div style="text-align:center;margin-top:10px"><button class="btn-log" id="btnVerPrLog" onclick="togglePrLog()">👀 VER QUÉ PASÓ</button></div><div class="log" id="prLog" style="display:none"></div>
+</div>
+</div>
+<div id="modalReglas" class="modal"><div class="box">
+<button class="close" onclick="cerrarReglas()">X</button>
+<h2>Reglas oficiales - resumidas</h2>
+<p><b>Objetivo:</b> quedarte sin cartas y ser el PRIMERO en poner la mano en el montón cuando hay coincidencia o carta especial.</p>
+<ul>
+<li>Se juega en sentido horario diciendo siempre: <b>Taco, Gato, Cabra, Queso, Pizza, Taco...</b></li>
+<li>En tu turno tiras una carta boca arriba al centro diciendo la palabra que tocá.</li>
+<li><b>Coincidencia:</b> si la imagen coincide con la palabra dicha, todos ponen la mano. El ÚLTIMO se lleva todo el montón y lo pone debajo de su mazo. Ese jugador empieza la próxima ronda diciendo TACO.</li>
+<li><b>Especiales:</b> todos hacen el gesto ANTES de palmear. Gorila = golpearse el pecho. Narval = manos sobre la cabeza formando un cuerno. Marmota = golpear la mesa con los nudillos de las dos manos. El último se lleva el montón. Si te equivocás de gesto, te llevás el montón.</li>
+<li><b>Sin cartas:</b> si te quedaste sin cartas, seguis diciendo la palabra en tu turno (sin tirar carta) y para ganar tenés que ser el PRIMERO en palmear.</li>
+<li><b>Penalizaciones:</b> palmada falsa, amago, perder el ritmo o equivocarte de palabra = te llevás el montón.</li>
+</ul>
+<p>En esta version virtual, cuando sale especial primero tocá el gesto correcto y DESPUES ¡MANO!. Si tocas ¡MANO! sin gesto, es gesto incorrecto.</p>
+<p><b>Dificultad:</b> no cambia las reglas. Tranquilo = bots lentos y más tiempo. Normal = equilibrio. Picante = bots muy rápidos y poco tiempo.</p>
+<button class="big" onclick="cerrarReglas()">ENTENDIDO, A JUGAR</button>
+</div></div>
+<div id="modalFin" class="modal"><div class="box" style="text-align:center">
+<h2 id="finTitulo">¡GANASTE!</h2>
+<p id="finTexto"></p>
+<div style="font-size:64px" id="finEmoji">🏆</div>
+<button class="big" onclick="jugarOtraVezIgual()">🔁 OTRA VEZ IGUAL</button>
+<button class="big" style="background:#111;margin-top:8px" onclick="cerrarFin()">CAMBIAR JUGADORES / DIFICULTAD</button>
+<p id="finIgualInfo" style="font-size:12px;color:#888;margin:8px 0 0"></p>
+</div></div>
+<div class="footer">Archivo unico HTML • Funciona sin internet • Abrilo, jugalo y descartalo cuando quieras • Replica hecha para jugar en casa, no es producto oficial</div>
+<script>
+const WORDS=["TACO","GATO","CABRA","QUESO","PIZZA"];
+const EMOJI={TACO:"🌮",GATO:"🐱",CABRA:"🐐",QUESO:"🧀",PIZZA:"🍕",GORILA:"🦍",NARVAL:"🦄",MARMOTA:"🦫"};
+const COLOR={TACO:"#ff7a00",GATO:"#7b2ff7",CABRA:"#00b4d8",QUESO:"#e6a800",PIZZA:"#e63946",GORILA:"#6c4a2f",NARVAL:"#4361ee",MARMOTA:"#2a9d8f"};
+const GESTO={GORILA:"PECHO",NARVAL:"CUERNO",MARMOTA:"MESA"};
+const BOT_NAMES=["Mili","Santi","Luli","Benja","Cami","Joaco","Emi"];
+const DIF={tranquilo:{label:"TRANQUILO",emoji:"🐢",botMin:1400,botRange:800,gestoMin:500,gestoRange:400,error:0.12,ventana:5000,botTurn:1400,entre:1100,desc:"Bots lentos, se equivocan más, tenés 5 segundos para palmear. Para aprender o jugar relajado."},normal:{label:"NORMAL",emoji:"⚡",botMin:750,botRange:900,gestoMin:350,gestoRange:550,error:0.06,ventana:3400,botTurn:1050,entre:750,desc:"Equilibrio del juego real. Bots entre 750 y 1650ms, tenés 3,4 segundos para palmear."},picante:{label:"PICANTE",emoji:"🌶️",botMin:450,botRange:350,gestoMin:150,gestoRange:300,error:0.02,ventana:2200,botTurn:750,entre:500,desc:"Bots muy rápidos, casi sin errores, tenés 2,2 segundos. Tenés que tener la mano encima del boton."}};
+let totalJugadores=4, dificultad="normal", ultimoModo="partida", players=[], pile=[], wordIdx=0, turnIdx=0, phase="setup", currentCard=null, saidWord="", quienDijo="", slapOrder=[], botTimers=[], slapTimeout=null, turnTimer=null, nextTimer=null, gestoOk=false, sonido=true, gameId=0, lockTirar=false;
+let prDeck=[], prIdx=0, prWordIdx=0, prPuntos=0, prRacha=0, prMejor=0, prErrores=0, prTotal=20, prCurrentCard=null, prSaidWord="", prNecesitaMano=false, prGestoOk=false, prFase="tirar", prYaResuelto=false, prTimer=null;
+let audioCtx=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function beep(f=600,d=0.08){if(!sonido)return;try{if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended") audioCtx.resume();let o=audioCtx.createOscillator();let g=audioCtx.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.07,audioCtx.currentTime);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+function vibrar(patron){try{if(navigator.vibrate) navigator.vibrate(patron);}catch(e){}}
+function cargarRecord(){try{let r=localStorage.getItem("taco_practica_record");return r?JSON.parse(r):null;}catch(e){return null;}}
+function mostrarRecord(){let r=cargarRecord();let txt=r?`🏆 Tu mejor práctica: ${r.puntos} puntos • Mejor racha ${r.racha} • ${r.dificultad}`:"Todavía no tenés récord de práctica. Hacé tu primera práctica.";let a=document.getElementById("setupRecord");if(a) a.textContent=txt;let b=document.getElementById("prRecord");if(b) b.textContent=r?`🏆 Tu mejor práctica: ${r.puntos} puntos • Mejor racha ${r.racha} • ${r.dificultad}`:"Tu mejor práctica: todavía no hay récord. Esta es tu primera práctica.";}
+function guardarRecordSiSupera(){let r=cargarRecord();if(!r||prPuntos>r.puntos){let nuevo={puntos:prPuntos,racha:prMejor,dificultad:DIF[dificultad].label,fecha:new Date().toLocaleDateString("es-AR")};try{localStorage.setItem("taco_practica_record",JSON.stringify(nuevo));}catch(e){}mostrarRecord();return true;}return false;}
+function toggleLog(){let el=document.getElementById("log");let btn=document.getElementById("btnVerLog");if(el.style.display==="none"){el.style.display="block";btn.textContent="🙈 OCULTAR QUÉ PASÓ";}else{el.style.display="none";btn.textContent="👀 VER QUÉ PASÓ";}}
+function togglePrLog(){let el=document.getElementById("prLog");let btn=document.getElementById("btnVerPrLog");if(el.style.display==="none"){el.style.display="block";btn.textContent="🙈 OCULTAR QUÉ PASÓ";}else{el.style.display="none";btn.textContent="👀 VER QUÉ PASÓ";}}
+function jugarOtraVezIgual(){document.getElementById("modalFin").classList.remove("open");if(ultimoModo==="práctica"){empezarPractica();}else{empezar();}}
+function log(m){let el=document.getElementById("log");let d=document.createElement("div");d.textContent=m;el.prepend(d);}
+function msg(t){document.getElementById("mensaje").textContent=t;}
+function clearAllTimers(){botTimers.forEach(clearTimeout);botTimers=[];if(slapTimeout)clearTimeout(slapTimeout);slapTimeout=null;if(turnTimer)clearTimeout(turnTimer);turnTimer=null;if(nextTimer)clearTimeout(nextTimer);nextTimer=null;if(prTimer)clearTimeout(prTimer);prTimer=null;}
+function buildSelector(){let sel=document.getElementById("selector");sel.innerHTML="";for(let n=2;n<=8;n++){let b=document.createElement("button");b.className="pill"+(n===totalJugadores?" sel":"");b.textContent=n+" jugadores";b.onclick=()=>{totalJugadores=n;buildSelector();};sel.appendChild(b);}let por=totalJugadores<=5?12:(totalJugadores===6?10:8);document.getElementById("repartoInfo").textContent="Reparto: "+por+" cartas por jugador • Total en juego: "+(por*totalJugadores)+" • Sobran "+(64-por*totalJugadores)+" a la caja";}
+function buildDificultad(){let sel=document.getElementById("selectorDificultad");sel.innerHTML="";["tranquilo","normal","picante"].forEach(k=>{let cfg=DIF[k];let b=document.createElement("button");b.className="pill diff"+(k===dificultad?" sel-"+k:"");b.innerHTML=`${cfg.emoji} ${cfg.label}<small>${k==="tranquilo"?"Lento • 5s para palmear":k==="normal"?"Equilibrio • 3,4s":"Muy rápido • 2,2s"}</small>`;b.onclick=()=>{dificultad=k;buildDificultad();};sel.appendChild(b);});document.getElementById("dificultadInfo").textContent=DIF[dificultad].emoji+" "+DIF[dificultad].label+": "+DIF[dificultad].desc;}
+buildSelector();buildDificultad();mostrarRecord();
+function abrirReglas(){document.getElementById("modalReglas").classList.add("open");}
+function cerrarReglas(){document.getElementById("modalReglas").classList.remove("open");}
+function cerrarFin(){document.getElementById("modalFin").classList.remove("open");nuevaPartida();}
+function toggleSonido(){sonido=!sonido;document.getElementById("btnSonido").textContent=sonido?"🔊 SONIDO: ON":"🔇 SONIDO: OFF";}
+function nuevaPartida(){clearAllTimers();gameId++;prFase="tirar";document.getElementById("game").style.display="none";document.getElementById("práctica").style.display="none";document.getElementById("setup").style.display="block";document.getElementById("modalFin").classList.remove("open");phase="setup";}
+function irAPartidaReal(){clearAllTimers();document.getElementById("práctica").style.display="none";document.getElementById("game").style.display="none";document.getElementById("setup").style.display="block";phase="setup";}
+function salirPractica(){clearAllTimers();document.getElementById("práctica").style.display="none";document.getElementById("setup").style.display="block";phase="setup";}
+function empezar(){clearAllTimers();gameId++;ultimoModo="partida";let gid=gameId;let por=totalJugadores<=5?12:(totalJugadores===6?10:8);let deck=[];WORDS.forEach(w=>{for(let i=0;i<11;i++)deck.push(w)});["GORILA","MARMOTA","NARVAL"].forEach(w=>{for(let i=0;i<3;i++)deck.push(w)});shuffle(deck);players=[];players.push({name:"VOS",human:true,deck:[]});for(let i=1;i<totalJugadores;i++)players.push({name:BOT_NAMES[i-1],human:false,deck:[]});for(let r=0;r<por;r++)for(let p=0;p<players.length;p++)players[p].deck.push(deck.pop());pile=[];wordIdx=0;turnIdx=0;phase="playing";currentCard=null;saidWord="";quienDijo="";slapOrder=[];gestoOk=false;lockTirar=false;document.getElementById("setup").style.display="none";document.getElementById("game").style.display="block";document.getElementById("difBadge").textContent=DIF[dificultad].emoji+" "+DIF[dificultad].label;document.getElementById("difDetalle").textContent=dificultad==="tranquilo"?"• 5s para palmear":dificultad==="normal"?"• 3,4s para palmear":"• 2,2s para palmear";document.getElementById("log").innerHTML="";log("Partida nueva: "+totalJugadores+" jugadores, "+por+" cartas cada uno. Dificultad: "+DIF[dificultad].label);render();nextTimer=setTimeout(()=>{if(gameId===gid) jugarTurno();},650);}
+function cartaHTML(card){if(!card) return `<div class="carta" style="border-color:#ddd;color:#999"><div class="emoji">🃏</div><div class="nom" style="font-size:14px">MONTÓN VACIO</div><div class="sub2">Todavía no hay cartas</div></div>`;return `<div class="carta" style="border-color:${COLOR[card]}"><div class="emoji">${EMOJI[card]}</div><div class="nom">${card}</div><div class="sub2">${["GORILA","NARVAL","MARMOTA"].includes(card)?"CARTA ESPECIAL - ¡GESTO!":"Si coincide con la palabra, ¡MANO!"}</div></div>`;}
+function render(){let botsEl=document.getElementById("bots");botsEl.innerHTML="";players.forEach((p,i)=>{if(p.human) return;let d=document.createElement("div");d.className="bot"+(i===turnIdx&&phase==="playing"?" active":"");d.innerHTML=`<div class="av">🤖</div><div class="nm">${p.name}</div><div class="ct">🃏 ${p.deck.length} cartas</div>${p.deck.length===0?'<span class="badge">¡A UN PASO!</span>':''}`;botsEl.appendChild(d);});document.getElementById("turnoTxt").textContent=phase==="ended"?"PARTIDA TERMINADA":"Turno de "+players[turnIdx].name+(players[turnIdx].human?" (VOS)":"");document.getElementById("palabraTxt").textContent=WORDS[wordIdx];document.getElementById("cartaCentro").innerHTML=cartaHTML(currentCard);document.getElementById("pileCount").textContent=pile.length;document.getElementById("ultimaPalabra").textContent=currentCard?`Última: ${saidWord} - salió ${currentCard}`:"Todavía no se tiró ninguna carta";document.getElementById("quienDijo").textContent=quienDijo?`La tiró ${quienDijo}`:"";document.getElementById("yoCartas").textContent=players.length?players[0].deck.length+" cartas en tu mazo • Montón: "+pile.length:"";document.getElementById("yoEstado").textContent=players.length&&players[0].deck.length===0?"¡A UN PASO! Si palmeas primero, ganas.":players.length&&turnIdx===0&&phase==="playing"?"Es tu turno":"";let btn=document.getElementById("btnTirar");if(phase!=="playing"){btn.disabled=true;btn.classList.remove("pulso");btn.textContent="ESPERA...";}else if(players[turnIdx]&&players[turnIdx].human){if(players[turnIdx].deck.length===0){btn.disabled=true;btn.classList.remove("pulso");btn.textContent=`Decís ${WORDS[wordIdx]} sin carta...`;}else{btn.disabled=false;btn.classList.add("pulso");btn.textContent=`TIRAR CARTA • DECIR ${WORDS[wordIdx]} • Te quedan ${players[turnIdx].deck.length}`;}}else{btn.disabled=true;btn.classList.remove("pulso");btn.textContent=players[turnIdx]?`Turno de ${players[turnIdx].name}...`:"Espera...";}let btnMano=document.getElementById("btnMano");if(phase==="slap"){if(slapOrder.includes(0)){btnMano.disabled=true;btnMano.classList.remove("ok");btnMano.classList.add("ya");btnMano.textContent="✅ YA PALMEASTE";}else{btnMano.disabled=false;btnMano.classList.remove("ya");btnMano.classList.add("ok");btnMano.textContent="✋ ¡MANO!";}}else{btnMano.disabled=false;btnMano.classList.remove("ok","ya");btnMano.textContent="✋ ¡MANO!";}let alerta=document.getElementById("alerta");let barra=document.getElementById("barra");if(phase==="slap"){barra.style.display="block";if(currentCard&&["GORILA","NARVAL","MARMOTA"].includes(currentCard)){alerta.innerHTML=`<div class="alert special">¡${currentCard}! Primero hacé el gesto: ${GESTO[currentCard]} y DESPUES ¡MANO!</div>`;let g=document.getElementById("gestos");if(g.childElementCount===0){g.style.display="flex";g.innerHTML="";["PECHO","CUERNO","MESA"].forEach(gr=>{let b=document.createElement("button");b.textContent=gr==="PECHO"?"🦍 ¡PECHO!":gr==="CUERNO"?"🦄 ¡CUERNO!":"🦫 ¡MESA!";b.onclick=()=>hacerGesto(gr);g.appendChild(b);});if(gestoOk){g.querySelectorAll("button").forEach(b=>{if(b.textContent.includes(GESTO[currentCard]))b.classList.add("done")});}}else{g.style.display="flex";}}else{alerta.innerHTML=`<div class="alert match">¡COINCIDENCIA! ${saidWord} = ${currentCard} • ¡MANO RÁPIDO!</div>`;document.getElementById("gestos").style.display="none";}}else{alerta.innerHTML="";document.getElementById("gestos").style.display="none";document.getElementById("gestos").innerHTML="";barra.style.display="none";if(phase!=="slap") document.getElementById("orden").textContent="";}}
+function jugarTurno(){if(phase!=="playing")return;let gid=gameId;let cfg=DIF[dificultad];let p=players[turnIdx];if(!p) return;render();if(p.deck.length===0){log(`${p.name} dice ${WORDS[wordIdx]} (sin carta, ya no tiene)`);msg(`${p.name} dice ${WORDS[wordIdx]} sin carta.`);wordIdx=(wordIdx+1)%5;turnIdx=(turnIdx+1)%players.length;nextTimer=setTimeout(()=>{if(gameId===gid) jugarTurno();},900);return;}if(p.human){msg("Tu turno: tocá TIRAR CARTA y decí "+WORDS[wordIdx]);return;}turnTimer=setTimeout(()=>{if(phase!=="playing"||gameId!==gid)return;let card=p.deck.shift();pile.push(card);currentCard=card;saidWord=WORDS[wordIdx];quienDijo=p.name;wordIdx=(wordIdx+1)%5;beep(500,0.06);log(`${p.name} dice ${saidWord} y sale ${card}`);render();if(card===saidWord||["GORILA","NARVAL","MARMOTA"].includes(card)){entrarPalmada();}else{turnIdx=(turnIdx+1)%players.length;nextTimer=setTimeout(()=>{if(gameId===gid) jugarTurno();},cfg.entre);}},cfg.botTurn);}
+function accionHumano(){if(phase!=="playing"||!players[turnIdx]||!players[turnIdx].human)return;if(lockTirar) return;lockTirar=true;setTimeout(()=>lockTirar=false,350);let p=players[turnIdx];if(p.deck.length===0) return;let gid=gameId;let cfg=DIF[dificultad];let card=p.deck.shift();pile.push(card);currentCard=card;saidWord=WORDS[wordIdx];quienDijo="VOS";wordIdx=(wordIdx+1)%5;beep(500,0.06);log(`VOS decís ${saidWord} y sale ${card}`);render();if(card===saidWord||["GORILA","NARVAL","MARMOTA"].includes(card)){entrarPalmada();}else{turnIdx=(turnIdx+1)%players.length;nextTimer=setTimeout(()=>{if(gameId===gid) jugarTurno();},cfg.entre);}}
+function entrarPalmada(){phase="slap";slapOrder=[];gestoOk=!["GORILA","NARVAL","MARMOTA"].includes(currentCard);let cfg=DIF[dificultad];beep(900,0.15);if(["GORILA","NARVAL","MARMOTA"].includes(currentCard)) vibrar([80,40,80,40,120]);else vibrar([150]);msg("¡MANO! ¡Todos a palmear! Tenés "+(cfg.ventana/1000)+" segundos.");document.getElementById("gestos").innerHTML="";render();let barraFill=document.getElementById("barraFill");barraFill.style.transition="none";barraFill.style.width="100%";requestAnimationFrame(()=>{barraFill.style.transition=`width ${cfg.ventana}ms linear`;barraFill.style.width="0%";});let gid=gameId;players.forEach((p,i)=>{if(p.human)return;let t=cfg.botMin+Math.random()*cfg.botRange+((["GORILA","NARVAL","MARMOTA"].includes(currentCard))?cfg.gestoMin+Math.random()*cfg.gestoRange:0);if(Math.random()<cfg.error) t+=1500;let tm=setTimeout(()=>{if(phase!=="slap"||gameId!==gid)return;if(!slapOrder.includes(i)){slapOrder.push(i);document.getElementById("orden").textContent="Manos: "+slapOrder.map(idx=>players[idx].name).join(" • ");beep(300,0.05);render();if(slapOrder.length===players.length) terminarPalmada();}},t);botTimers.push(tm);});slapTimeout=setTimeout(()=>{if(phase==="slap"&&gameId===gid) terminarPalmada();},cfg.ventana);}
+function hacerGesto(gr){if(phase!=="slap")return;if(!["GORILA","NARVAL","MARMOTA"].includes(currentCard)){msg("Acá no hay gesto, andá directo a ¡MANO!");return;}if(gr===GESTO[currentCard]){if(gestoOk) return;gestoOk=true;beep(800,0.1);msg("¡Gesto bien! Ahora ¡MANO! rápido.");document.querySelectorAll("#gestos button").forEach(b=>{if(b.textContent.includes(gr))b.classList.add("done")});}else{beep(200,0.2);log("VOS hiciste gesto incorrecto, te llevás el montón.");document.querySelectorAll("#gestos button").forEach(b=>{if(b.textContent.includes(gr))b.classList.add("wrong")});setTimeout(()=>terminarPalmadaConPenalidad(0,"¡Gesto incorrecto! Te llevás el montón."),350);}}
+function palmearHumano(){if(phase!=="slap"){if(pile.length===0){msg("Todavía no hay montón para palmear.");return;}beep(200,0.25);vibrar([200]);log("VOS palmada falsa, te llevás el montón.");terminarPalmadaConPenalidad(0,"¡Palmada falsa! Te llevás el montón.");return;}if(["GORILA","NARVAL","MARMOTA"].includes(currentCard)&&!gestoOk){beep(200,0.25);log("VOS palmeaste sin gesto, te llevás el montón.");terminarPalmadaConPenalidad(0,"¡Te faltó el gesto! Te llevás el montón.");return;}if(slapOrder.includes(0)){msg("Ya palmeaste, espera a los demas.");return;}slapOrder.push(0);beep(700,0.08);document.getElementById("orden").textContent="Manos: "+slapOrder.map(idx=>players[idx].name).join(" • ");render();if(slapOrder.length===players.length) terminarPalmada();}
+function terminarPalmadaConPenalidad(idx,texto){clearAllTimers();phase="playing";msg(texto);llevarseMonton(idx);render();turnIdx=idx;wordIdx=0;let gid=gameId;nextTimer=setTimeout(()=>{if(gameId===gid) jugarTurno();},1200);}
+function llevarseMonton(idx){let n=pile.length;shuffle(pile);players[idx].deck.push(...pile);pile=[];currentCard=null;saidWord="";quienDijo="";log(`${players[idx].name} se lleva ${n} cartas. Ahora tiene ${players[idx].deck.length}.`);msg(`${players[idx].name} se lleva ${n} cartas.`);}
+function terminarPalmada(){if(phase!=="slap")return;clearAllTimers();players.forEach((p,i)=>{if(!slapOrder.includes(i))slapOrder.push(i);});let primero=slapOrder[0];let último=slapOrder[slapOrder.length-1];document.getElementById("orden").textContent="Orden: "+slapOrder.map(idx=>players[idx].name).join(" > ");document.getElementById("barra").style.display="none";if(players[primero].deck.length===0){phase="ended";beep(1000,0.3);render();let ganoHumano=players[primero].human;document.getElementById("finTitulo").textContent=ganoHumano?"¡GANASTE!":"Ganó "+players[primero].name;document.getElementById("finTexto").textContent=ganoHumano?`Fuiste el primero en palmear sin cartas en dificultad ${DIF[dificultad].label}. ¡Te quedaste sin cartas y ganaste!`:`${players[primero].name} se quedo sin cartas y fue el primero en palmear en dificultad ${DIF[dificultad].label}. Te quedaron ${players[0].deck.length} cartas.`;document.getElementById("finEmoji").textContent=ganoHumano?"🏆":"😅";document.getElementById("finIgualInfo").textContent=`Otra vez igual: ${players.length} jugadores • ${DIF[dificultad].label}`;document.getElementById("modalFin").classList.add("open");log(`🏆 GANA ${players[primero].name}`);return;}phase="playing";llevarseMonton(último);render();turnIdx=último;wordIdx=0;msg(`${players[último].name} fue el último, se lleva el montón. Ahora empieza diciendo TACO.`);let gid=gameId;nextTimer=setTimeout(()=>{if(gameId===gid) jugarTurno();},1300);}
+function empezarPractica(){clearAllTimers();gameId++;ultimoModo="práctica";let gid=gameId;prDeck=[];prWordIdx=0;prIdx=0;prPuntos=0;prRacha=0;prMejor=0;prErrores=0;prCurrentCard=null;prSaidWord="";prNecesitaMano=false;prGestoOk=false;prFase="tirar";prYaResuelto=false;let wIdx=0;for(let i=0;i<prTotal;i++){let palabra=WORDS[wIdx];let r=Math.random();let card;if(r<0.38){card=palabra;}else if(r<0.58){card=["GORILA","MARMOTA","NARVAL"][Math.floor(Math.random()*3)];}else{let opciones=WORDS.filter(w=>w!==palabra);card=opciones[Math.floor(Math.random()*opciones.length)];}prDeck.push(card);wIdx=(wIdx+1)%5;}prWordIdx=0;document.getElementById("setup").style.display="none";document.getElementById("game").style.display="none";document.getElementById("práctica").style.display="block";document.getElementById("prDifBadge").textContent=DIF[dificultad].emoji+" "+DIF[dificultad].label;mostrarRecord();document.getElementById("prLog").innerHTML="";prLog("Práctica nueva: 20 cartas, 3 errores. Dificultad "+DIF[dificultad].label);renderPractica("Tocá TIRAR CARTA y decí "+WORDS[prWordIdx]);}
+function prLog(m){let el=document.getElementById("prLog");let d=document.createElement("div");d.textContent=m;el.prepend(d);}
+function renderPractica(mensaje){let cfg=DIF[dificultad];document.getElementById("prPuntos").textContent=prPuntos;document.getElementById("prRacha").textContent=prRacha;document.getElementById("prMejor").textContent=prMejor;document.getElementById("prErrores").textContent=prErrores+" / 3";document.getElementById("prIntentos").textContent=prIdx+" / "+prTotal;document.getElementById("prCount").textContent=prIdx+" / "+prTotal;document.getElementById("prPalabraTxt").textContent=WORDS[prWordIdx];document.getElementById("prUltima").textContent=prCurrentCard?`Última: ${prSaidWord} - salió ${prCurrentCard}`:"Todavía no tiraste ninguna carta";document.getElementById("prCartaCentro").innerHTML=cartaHTML(prCurrentCard);if(mensaje) document.getElementById("prMensaje").textContent=mensaje;let btnT=document.getElementById("prBtnTirar");if(prFase==="tirar"){btnT.disabled=false;btnT.classList.add("pulso");btnT.textContent=`TIRAR CARTA • DECIR ${WORDS[prWordIdx]} • Van ${prIdx}/${prTotal}`;}else if(prFase==="slap"){btnT.disabled=true;btnT.classList.remove("pulso");btnT.textContent="Primero resolvé la palmada...";}else{btnT.disabled=true;btnT.textContent="Práctica terminada";}let btnM=document.getElementById("prBtnMano");if(prFase==="slap"){btnM.disabled=false;btnM.classList.add("ok");btnM.classList.remove("ya");btnM.textContent="✋ ¡MANO!";}else if(prYaResuelto){btnM.disabled=true;btnM.classList.remove("ok");btnM.classList.add("ya");btnM.textContent="✅ YA RESUELTO";}else{btnM.disabled=false;btnM.classList.remove("ok","ya");btnM.textContent="✋ ¡MANO!";}let alerta=document.getElementById("prAlerta");if(prFase==="slap"){if(prCurrentCard&&["GORILA","NARVAL","MARMOTA"].includes(prCurrentCard)){alerta.innerHTML=`<div class="alert special">¡${prCurrentCard}! Primero gesto: ${GESTO[prCurrentCard]} y DESPUES ¡MANO!</div>`;let g=document.getElementById("prGestos");if(g.childElementCount===0){g.style.display="flex";g.innerHTML="";["PECHO","CUERNO","MESA"].forEach(gr=>{let b=document.createElement("button");b.textContent=gr==="PECHO"?"🦍 ¡PECHO!":gr==="CUERNO"?"🦄 ¡CUERNO!":"🦫 ¡MESA!";b.onclick=()=>practicaGesto(gr);g.appendChild(b);});if(prGestoOk){g.querySelectorAll("button").forEach(b=>{if(b.textContent.includes(GESTO[prCurrentCard]))b.classList.add("done")});}}else{g.style.display="flex";}}else{alerta.innerHTML=`<div class="alert match">¡COINCIDENCIA! ${prSaidWord} = ${prCurrentCard} • ¡MANO RÁPIDO!</div>`;document.getElementById("prGestos").style.display="none";}}else{alerta.innerHTML="";document.getElementById("prGestos").style.display="none";document.getElementById("prGestos").innerHTML="";}}
+function practicaTirar(){if(prFase!=="tirar") return;if(prIdx>=prTotal){terminarPractica();return;}let cfg=DIF[dificultad];let card=prDeck[prIdx];let said=WORDS[prWordIdx];prCurrentCard=card;prSaidWord=said;prIdx++;prWordIdx=(prWordIdx+1)%5;prNecesitaMano=(card===said||["GORILA","NARVAL","MARMOTA"].includes(card));prGestoOk=!["GORILA","NARVAL","MARMOTA"].includes(card);prYaResuelto=false;beep(500,0.06);prLog(`Decís ${said} y sale ${card} ${prNecesitaMano?"• HAY QUE PALMEAR":"• No se palmea"}`);if(prNecesitaMano){prFase="slap";if(["GORILA","NARVAL","MARMOTA"].includes(prCurrentCard)) vibrar([80,40,80,40,120]);else vibrar([150]);renderPractica(prCurrentCard&&["GORILA","NARVAL","MARMOTA"].includes(prCurrentCard)?`¡${prCurrentCard}! Hacé el gesto y despues ¡MANO! Tenés ${(cfg.ventana/1000)} segundos.`:`¡Coincidencia! ¡MANO RÁPIDO! Tenés ${(cfg.ventana/1000)} segundos.`);let barra=document.getElementById("prBarra");barra.style.display="block";let fill=document.getElementById("prBarraFill");fill.style.transition="none";fill.style.width="100%";requestAnimationFrame(()=>{fill.style.transition=`width ${cfg.ventana}ms linear`;fill.style.width="0%";});let gid=gameId;if(prTimer)clearTimeout(prTimer);prTimer=setTimeout(()=>{if(prFase!=="slap"||gameId!==gid) return;prErrores++;prRacha=0;prLog(`Se te acabó el tiempo, no palmeaste. Errores: ${prErrores}`);beep(200,0.25);document.getElementById("prBarra").style.display="none";prYaResuelto=true;prFase="tirar";if(prErrores>=3){terminarPractica("Se te acabaron los 3 errores.");return;}if(prIdx>=prTotal){terminarPractica();return;}renderPractica("Se te acabó el tiempo. Esa habia que palmearla. Seguí con la próxima.");},cfg.ventana);}else{document.getElementById("prBarra").style.display="none";prFase="tirar";prYaResuelto=false;renderPractica(`Bien, acá NO se palmeaba. Dijiste ${said} y salió ${card}. Seguí.`);if(prIdx>=prTotal){terminarPractica();return;}}}
+function practicaGesto(gr){if(prFase!=="slap") return;if(!["GORILA","NARVAL","MARMOTA"].includes(prCurrentCard)){renderPractica("Acá no hay gesto, andá directo a ¡MANO!");return;}if(gr===GESTO[prCurrentCard]){if(prGestoOk) return;prGestoOk=true;beep(800,0.1);document.querySelectorAll("#prGestos button").forEach(b=>{if(b.textContent.includes(gr))b.classList.add("done")});renderPractica("¡Gesto bien! Ahora ¡MANO! rápido.");}else{prErrores++;prRacha=0;beep(200,0.2);prLog(`Gesto incorrecto en ${prCurrentCard}. Errores: ${prErrores}`);document.querySelectorAll("#prGestos button").forEach(b=>{if(b.textContent.includes(gr))b.classList.add("wrong")});if(prTimer)clearTimeout(prTimer);document.getElementById("prBarra").style.display="none";prYaResuelto=true;prFase="tirar";if(prErrores>=3){terminarPractica("Gesto incorrecto y se te acabaron los errores.");return;}if(prIdx>=prTotal){terminarPractica();return;}renderPractica(`Gesto incorrecto. Era ${GESTO[prCurrentCard]} para ${prCurrentCard}. Seguimos.`);}}
+function practicaPalmear(){if(prFase==="slap"){if(["GORILA","NARVAL","MARMOTA"].includes(prCurrentCard)&&!prGestoOk){prErrores++;prRacha=0;beep(200,0.25);prLog("Palmeaste sin gesto. Errores: "+prErrores);if(prTimer)clearTimeout(prTimer);document.getElementById("prBarra").style.display="none";prYaResuelto=true;prFase="tirar";if(prErrores>=3){terminarPractica("Te faltó el gesto y se acabaron los errores.");return;}if(prIdx>=prTotal){terminarPractica();return;}renderPractica(`Te faltó el gesto. Era ${GESTO[prCurrentCard]} para ${prCurrentCard}. Seguimos.`);return;}if(prTimer)clearTimeout(prTimer);document.getElementById("prBarra").style.display="none";prPuntos++;prRacha++;if(prRacha>prMejor)prMejor=prRacha;beep(700,0.08);prLog(`¡Bien! Palmeaste justo. Puntos: ${prPuntos}, racha: ${prRacha}`);prYaResuelto=true;prFase="tirar";if(prIdx>=prTotal){terminarPractica();return;}renderPractica(`¡Bien! +1 punto. Racha ${prRacha}. Seguí tirando.`);return;}if(prFase==="tirar"){if(prYaResuelto) return;if(!prCurrentCard){renderPractica("Primero tira una carta.");return;}if(!prNecesitaMano){prErrores++;prRacha=0;beep(200,0.25);prLog(`Palmada falsa: ${prSaidWord} vs ${prCurrentCard}. Errores: ${prErrores}`);prYaResuelto=true;if(prErrores>=3){terminarPractica("Palmada falsa y se acabaron los errores.");return;}if(prIdx>=prTotal){terminarPractica();return;}renderPractica(`Palmada falsa. Dijiste ${prSaidWord} y salió ${prCurrentCard}, ahí NO se palmeaba. Seguimos.`);}else{renderPractica("Esa ya paso, tira la próxima.");}}}
+function terminarPractica(motivo){if(prTimer)clearTimeout(prTimer);prFase="fin";document.getElementById("prBarra").style.display="none";document.getElementById("prBtnTirar").disabled=true;let esNuevo=guardarRecordSiSupera();if(esNuevo) vibrar([100,50,100,50,200]);let titulo=esNuevo?"🏆 ¡NUEVO RÉCORD DE PRÁCTICA!":"¡PRÁCTICA TERMINADA!";let texto=(esNuevo?`¡Superaste tu récord! Nuevo mejor: ${prPuntos} puntos. `:"")+`Hiciste ${prPuntos} puntos de ${prTotal} cartas en dificultad ${DIF[dificultad].label}. Mejor racha: ${prMejor}. Errores: ${prErrores}. `;if(motivo) texto+=motivo+" ";if(prPuntos>=16) texto+="¡Excelente! Ya estás listo para la partida real.";else if(prPuntos>=10) texto+="Muy bien, casi listo. Práctica una más para afinar los gestos.";else texto+="Tranqui, es para eso la práctica. Fijáte bien en los gestos de Gorila, Narval y Marmota y probá de nuevo.";document.getElementById("finTitulo").textContent=titulo;document.getElementById("finTexto").textContent=texto;document.getElementById("finEmoji").textContent=prPuntos>=16?"🏆":prPuntos>=10?"👏":"🎯";document.getElementById("finIgualInfo").textContent=`Otra vez igual: Práctica • ${DIF[dificultad].label}`;document.getElementById("modalFin").classList.add("open");prLog(`Fin práctica: ${prPuntos} puntos, mejor racha ${prMejor}, errores ${prErrores}`);}
+</script>
+</body>
+</html>
